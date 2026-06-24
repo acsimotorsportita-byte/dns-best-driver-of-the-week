@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Best Driver Of The Weekend</title>
+
+<style>
+
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800&display=swap');
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    background:transparent;
+    font-family:'Orbitron',sans-serif;
+    overflow:hidden;
+}
+
+.wrapper{
+    width:1200px;
+    padding:15px;
+}
+
+/* HEADER */
+
+.header{
+    background:#ffffff;
+    border-left:8px solid #e10600;
+    padding:15px 20px;
+    margin-bottom:10px;
+}
+
+.logos{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+}
+
+.logo-dns{
+    height:90px;
+    width:auto;
+}
+
+.logo-lrd{
+    height:90px;
+    width:auto;
+}
+
+.title-area{
+    flex:1;
+    text-align:center;
+}
+
+.title-area h1{
+    font-size:48px;
+    color:#000;
+    font-weight:800;
+    line-height:1;
+}
+
+.title-area p{
+    margin-top:10px;
+    color:#e10600;
+    font-size:18px;
+    font-weight:700;
+    letter-spacing:2px;
+}
+
+/* CLASSIFICA */
+
+.row{
+    display:flex;
+    align-items:center;
+    height:64px;
+    margin-bottom:4px;
+}
+
+.position{
+    width:90px;
+    height:64px;
+    background:#ffffff;
+    color:#000;
+    font-size:34px;
+    font-weight:800;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+}
+
+.driver{
+    width:450px;
+    height:64px;
+    display:flex;
+    align-items:center;
+    padding-left:25px;
+    color:white;
+    font-size:26px;
+    font-weight:700;
+    text-transform:uppercase;
+}
+
+.bar-area{
+    flex:1;
+    height:64px;
+    background:#1a1a1a;
+    overflow:hidden;
+}
+
+.bar{
+    height:100%;
+    transition:width .8s ease;
+}
+
+.percent{
+    width:200px;
+    height:64px;
+    background:white;
+    color:black;
+    font-size:32px;
+    font-weight:800;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+}
+
+/* TOP 3 */
+
+.first .position{
+    background:#ffd700;
+}
+
+.first .driver{
+    background:#e10600;
+}
+
+.first .bar{
+    background:#e10600;
+}
+
+.second .position{
+    background:#c0c0c0;
+}
+
+.second .driver{
+    background:#444;
+}
+
+.second .bar{
+    background:#888;
+}
+
+.third .position{
+    background:#cd7f32;
+}
+
+.third .driver{
+    background:#7a4a00;
+}
+
+.third .bar{
+    background:#cd7f32;
+}
+
+/* OTHERS */
+
+.normal .driver{
+    background:#111827;
+}
+
+.normal .bar{
+    background:#00c853;
+}
+
+/* FOOTER */
+
+.footer{
+    margin-top:10px;
+    background:#111827;
+    padding:15px 20px;
+    color:white;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.total{
+    font-size:22px;
+    font-weight:700;
+}
+
+.live{
+    color:#00ff66;
+    font-size:20px;
+    font-weight:700;
+}
+
+.error{
+    background:#e10600;
+    color:white;
+    padding:20px;
+    font-size:24px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="wrapper">
+
+    <div class="header">
+
+        <div class="logos">
+
+            <img src="dns-logo.png" class="logo-dns">
+
+            <div class="title-area">
+                <h1>BEST DRIVER OF THE WEEKEND</h1>
+                <p>LIVE RACER DATA × DNS</p>
+            </div>
+
+            <img src="liveracerdata.png" class="logo-lrd">
+
+        </div>
+
+    </div>
+
+    <div id="ranking"></div>
+
+    <div class="footer">
+
+        <div class="total" id="totalVotes">
+            TOTAL VOTES: 0
+        </div>
+
+        <div class="live">
+            ● LIVE
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+const API_URL =
+"https://script.googleusercontent.com/macros/echo?user_content_key=AUkAhnRltMh2E0jeZXTflXDr4b5sYMCo6MiHbJBZYXMJ-j149JXSTImolTLEa4ZxbSYpKSgDJFivLmBqIyauF0Jh2J2W4qHDd9OhXEjddOkJoPVKqyKErOV1nO2z19xiLzO8U7ZMqELwkWVR7UgACAt6ODb89qgkXV3f6DdkmGozVY93gwm7VpzwOMqn88x6mslpnCu51Qdq9LUzEosiCljujD2gawUwedMP2CVhW-0G9BOmNy6H6tLx5rlhtODxHQDMObIP57jeROzOvlpRIBc&lib=MLmCzPOHD7ajkgPZHSitTvTZecv0UgGo7";
+
+async function loadVotes(){
+
+    try{
+
+        const response = await fetch(API_URL);
+        const data = await response.json();
+
+        const total = data.totalVotes || 0;
+        const results = data.results || {};
+
+        const sorted =
+            Object.entries(results)
+            .sort((a,b)=>b[1]-a[1]);
+
+        let html = "";
+
+        sorted.forEach(([driver,votes],index)=>{
+
+            const percentage =
+                total > 0
+                ? ((votes / total) * 100).toFixed(1)
+                : "0.0";
+
+            let className = "normal";
+
+            if(index === 0) className = "first";
+            if(index === 1) className = "second";
+            if(index === 2) className = "third";
+
+            html += `
+            <div class="row ${className}">
+
+                <div class="position">
+                    ${index + 1}
+                </div>
+
+                <div class="driver">
+                    ${driver}
+                </div>
+
+                <div class="bar-area">
+                    <div class="bar"
+                         style="width:${percentage}%">
+                    </div>
+                </div>
+
+                <div class="percent">
+                    ${percentage}%
+                </div>
+
+            </div>
+            `;
+        });
+
+        document.getElementById("ranking").innerHTML = html;
+
+        document.getElementById("totalVotes").innerHTML =
+            "TOTAL VOTES: " + total;
+
+    }
+    catch(error){
+
+        console.error(error);
+
+        document.getElementById("ranking").innerHTML =
+            '<div class="error">API ERROR</div>';
+    }
+}
+
+loadVotes();
+setInterval(loadVotes,1000);
+
+</script>
+
+</body>
+</html>

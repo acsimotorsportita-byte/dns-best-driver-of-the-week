@@ -1,5 +1,4 @@
 <!DOCTYPE html>
-
 <html lang="it">
 <head>
 <meta charset="UTF-8">
@@ -24,9 +23,7 @@ body{
 }
 
 .wrapper{
-    width:100%;
-    max-width:1200px;
-    margin:0 auto;
+    width:1200px;
     padding:15px;
 }
 
@@ -61,7 +58,7 @@ body{
 }
 
 .title-area h1{
-    font-size:clamp(22px,4vw,48px);
+    font-size:48px;
     color:#000;
     font-weight:800;
     line-height:1;
@@ -86,7 +83,6 @@ body{
 
 .position{
     width:90px;
-    min-width:90px;
     height:64px;
     background:#ffffff;
     color:#000;
@@ -98,8 +94,7 @@ body{
 }
 
 .driver{
-    width:30%;
-    min-width:250px;
+    width:450px;
     height:64px;
     display:flex;
     align-items:center;
@@ -123,12 +118,11 @@ body{
 }
 
 .percent{
-    width:120px;
-    min-width:120px;
+    width:200px;
     height:64px;
     background:white;
     color:black;
-    font-size:28px;
+    font-size:32px;
     font-weight:800;
     display:flex;
     align-items:center;
@@ -213,87 +207,43 @@ body{
     font-size:24px;
 }
 
-/* RESPONSIVE */
-
-@media (max-width: 1200px){
-
-    .wrapper{
-        width:100%;
-        padding:5px;
-    }
-
-    .title-area h1{
-        font-size:28px;
-    }
-
-    .title-area p{
-        font-size:14px;
-    }
-
-    .logo-dns,
-    .logo-lrd{
-        height:60px;
-    }
-
-    .driver{
-        min-width:180px;
-        font-size:18px;
-        padding-left:15px;
-    }
-
-    .position{
-        width:60px;
-        min-width:60px;
-        font-size:24px;
-    }
-
-    .percent{
-        width:80px;
-        min-width:80px;
-        font-size:18px;
-    }
-}
-
 </style>
-
 </head>
 
 <body>
 
 <div class="wrapper">
 
-```
-<div class="header">
+    <div class="header">
 
-    <div class="logos">
+        <div class="logos">
 
-        <img src="dns-logo.png" class="logo-dns">
+            <img src="dns-logo.png" class="logo-dns">
 
-        <div class="title-area">
-            <h1>BEST DRIVER OF THE WEEKEND</h1>
-            <p>LIVE RACER DATA × DNS</p>
+            <div class="title-area">
+                <h1>BEST DRIVER OF THE WEEKEND</h1>
+                <p>LIVE RACER DATA × DNS</p>
+            </div>
+
+            <img src="liveracerdata.png" class="logo-lrd">
+
         </div>
 
-        <img src="liveracerdata.png" class="logo-lrd">
-
     </div>
 
-</div>
+    <div id="ranking"></div>
 
-<div id="ranking"></div>
+    <div class="footer">
 
-<div class="footer">
+        <div class="total" id="totalVotes">
+            TOTAL VOTES: 0
+        </div>
 
-    <div class="total" id="totalVotes">
-        TOTAL VOTES: 0
+        <div class="live">
+            ● LIVE
+        </div>
+
     </div>
-
-    <div class="live">
-        ● LIVE
-    </div>
-
-</div>
-```
 
 </div>
 
@@ -333,20 +283,36 @@ async function loadVotes(){
 
             html += `
             <div class="row ${className}">
-                <div class="position">${index + 1}</div>
-                <div class="driver">${driver}</div>
-                <div class="bar-area">
-                    <div class="bar" style="width:${percentage}%"></div>
+
+                <div class="position">
+                    ${index + 1}
                 </div>
-                <div class="percent">${percentage}%</div>
-            </div>`;
+
+                <div class="driver">
+                    ${driver}
+                </div>
+
+                <div class="bar-area">
+                    <div class="bar"
+                         style="width:${percentage}%">
+                    </div>
+                </div>
+
+                <div class="percent">
+                    ${percentage}%
+                </div>
+
+            </div>
+            `;
         });
 
         document.getElementById("ranking").innerHTML = html;
+
         document.getElementById("totalVotes").innerHTML =
             "TOTAL VOTES: " + total;
 
-    } catch(error){
+    }
+    catch(error){
 
         console.error(error);
 
